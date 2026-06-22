@@ -1,0 +1,358 @@
+import React, { useState } from 'react';
+import { Globe, Lock, Unlock, ShieldCheck, AlertCircle, Award, Leaf, ChevronRight, User, Heart } from 'lucide-react';
+
+const sdgsGoals = [
+  { id: 1, title: '빈곤층 감소', color: 'bg-red-500', hover: 'hover:bg-red-400' },
+  { id: 2, title: '기아 종식', color: 'bg-yellow-600', hover: 'hover:bg-yellow-500' },
+  { id: 3, title: '건강과 웰빙', color: 'bg-green-600', hover: 'hover:bg-green-500' },
+  { id: 4, title: '양질의 교육', color: 'bg-red-700', hover: 'hover:bg-red-600' },
+  { id: 5, title: '성평등 보장', color: 'bg-orange-600', hover: 'hover:bg-orange-500' },
+  { id: 6, title: '깨끗한 물과 위생', color: 'bg-cyan-500', hover: 'hover:bg-cyan-400' },
+  { id: 7, title: '친환경 에너지', color: 'bg-yellow-400', hover: 'hover:bg-yellow-300' },
+  { id: 8, title: '좋은 일자리와 경제성장', color: 'bg-red-800', hover: 'hover:bg-red-700' },
+  { id: 9, title: '산업, 혁신과 인프라', color: 'bg-orange-500', hover: 'hover:bg-orange-400' },
+  { id: 10, title: '불평등 감소', color: 'bg-pink-500', hover: 'hover:bg-pink-400' },
+  { id: 11, title: '지속가능한 도시', color: 'bg-orange-400', hover: 'hover:bg-orange-300' },
+  { id: 12, title: '지속가능한 소비와 생산', color: 'bg-yellow-700', hover: 'hover:bg-yellow-600' },
+  { id: 13, title: '기후변화 대응', color: 'bg-green-800', hover: 'hover:bg-green-700' },
+  { id: 14, title: '해양생태계 보전', color: 'bg-blue-500', hover: 'hover:bg-blue-400' },
+  { id: 15, title: '육상생태계 보전', color: 'bg-green-500', hover: 'hover:bg-green-400' },
+  { id: 16, title: '평화, 정의, 강력한 제도', color: 'bg-blue-700', hover: 'hover:bg-blue-600' },
+  { id: 17, title: '지구촌 협력 확대', color: 'bg-blue-900', hover: 'hover:bg-blue-800' }
+];
+
+const originalQuestions = [
+  { id: 1, correctId: 1, title: "텅 빈 지갑, 무거운 마음", text: "친구가 체험학습 참가비나 준비물을 살 돈이 없어서 몰래 울고 있어. 우리 주변, 그리고 전 세계에 이렇게 기본적인 생활조차 어려운 사람들이 없도록 도와야 한다는 목표는?" },
+  { id: 2, correctId: 2, title: "버려진 급식과 굶주리는 아이들", text: "오늘 급식 반찬이 맛없다고 친구들이 밥을 절반이나 버렸어. 하지만 지구 반대편에는 오늘 하루 먹을 한 끼가 없어서 굶주리는 친구들이 있지. 굶주림을 끝내자는 이 목표는?" },
+  { id: 3, correctId: 3, title: "너무 비싼 병원비", text: "독감에 걸렸는데 병원비와 약값이 너무 비싸서 치료를 못 받고 끙끙 앓아야만 한다면 어떨까? 누구나 아플 때 쉽게 병원에 가고 몸과 마음이 건강하게 살 수 있어야 한다는 목표는?" },
+  { id: 4, correctId: 4, title: "학교 대신 일터로", text: "우리는 매일 학교에 오지만, 지구촌 어떤 친구들은 돈을 벌기 위해 캄캄한 광산에서 일하고 있대. 돈이 없거나 여자라는 이유로 차별받지 않고 누구나 공평하게 배울 수 있어야 한다는 목표는?" },
+  { id: 5, correctId: 5, title: "편견을 깨는 교실", text: "'남자가 왜 그렇게 징징대?', '여자는 원래 기계를 잘 못 다뤄.' 이런 말들 들어본 적 있지? 성별 때문에 차별받지 않고 모두가 평등하게 존중받아야 한다는 목표는?" },
+  { id: 6, correctId: 6, title: "체육 시간 후 목이 마를 때", text: "체육 시간이 끝나고 목이 말라 수돗가를 틀었는데 흙탕물이 나온다면? 전 세계 모든 사람이 매일 깨끗하고 안전한 물을 마시고, 위생적인 화장실을 써야 한다는 목표는?" },
+  { id: 7, correctId: 7, title: "갑자기 10배 오른 전기 요금", text: "날이 너무 더워 에어컨을 켰는데, 우리 집 전기 요금이 갑자기 10배나 올랐다면? 지구를 아프게 하는 석탄 대신, 태양광이나 풍력 같은 에너지를 누구나 부담 없이 써야 한다는 목표는?" },
+  { id: 8, correctId: 8, title: "위험한 알바, 떼인 알바비", text: "알바를 하는 동네 형이 밤늦게까지 위험한 곳에서 일하고도 사장님께 돈을 제대로 못 받았대. 안전한 환경에서 일하고 정당한 월급을 받으며 경제도 성장해야 한다는 목표는?" },
+  { id: 9, correctId: 9, title: "와이파이가 안 터지는 마을", text: "인터넷도 안 터지고, 비가 오면 다리가 끊겨서 며칠씩 학교에 못 가는 마을이 있어. 인터넷, 튼튼한 다리 같은 인프라가 환경을 파괴하지 않고 발전해야 한다는 목표는?" },
+  { id: 10, correctId: 10, title: "다르다는 이유로 놀림받는 친구", text: "피부색이 다르거나, 장애가 있거나, 가난한 나라에서 왔다는 이유로 반 친구를 놀리고 따돌리는 일이 있어선 안 돼. 우리 사회의 다양한 차별과 불평등을 줄여야 한다는 이 목표는?" },
+  { id: 11, correctId: 11, title: "숨 막히고 무서운 우리 동네", text: "우리 동네 거리에 매연이 너무 심하고, 밤골목이 어두워서 학원 끝나고 혼자 걷기 무서워. 안전하고 대중교통이 편리하며, 맑은 공기를 마실 수 있는 동네를 만들어야 한다는 목표는?" },
+  { id: 12, correctId: 12, title: "유행 따라 버려지는 멀쩡한 옷", text: "유행이 지났다고 멀쩡한 옷을 버리고, 새 스마트폰이 나왔다고 또 바꿨어. 꼭 필요한 물건만 환경을 생각해서 만들고, 쓰레기를 줄이는 책임감 있는 소비를 하자는 목표는?" },
+  { id: 13, correctId: 13, title: "점점 뜨거워지는 지구", text: "이번 여름, 비가 너무 많이 와서 우리 동네 도로가 다 물에 잠겼어. 폭염과 홍수처럼 지구가 점점 뜨거워져서 생기는 이상 기후를 막기 위해 당장 행동해야 한다는 이 목표는?" },
+  { id: 14, correctId: 14, title: "바닷가 모래사장의 플라스틱 컵", text: "여름방학에 바다로 놀러 갔는데, 모래사장에 사람들이 버린 플라스틱 컵과 비닐봉지가 가득해. 쓰레기로부터 바다를 지키고 고래, 바다거북을 보호하자는 이 목표는?" },
+  { id: 15, correctId: 15, title: "나무가 잘려 나간 민둥산", text: "뒷산에 놀러 갔는데 나무들이 다 베어져 있고 쓰레기만 뒹굴고 있어. 무분별한 개발을 막고, 숲과 멸종 위기에 처한 육지 동물들을 보호하자는 이 목표는?" },
+  { id: 16, correctId: 16, title: "뉴스 속 전쟁과 다치는 아이들", text: "뉴스에서 매일 전쟁으로 집을 잃고 다치는 아이들의 모습이 나와. 세상에 전쟁과 폭력이 없고, 억울한 일이 생겼을 때 공정한 법의 보호를 받아야 한다는 이 목표는?" },
+  { id: 17, correctId: 17, title: "혼자서는 세상을 바꿀 수 없어", text: "기후 위기나 전염병 같은 커다란 문제는 우리 반 혼자, 혹은 우리나라 혼자서는 절대 해결할 수 없어. 전 세계가 친구처럼 손을 잡고 함께 행동해야 한다는 마지막 목표는?" }
+];
+
+const shuffleArray = (array) => {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+};
+
+const Confetti = () => {
+  const colors = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#a78bfa', '#f472b6'];
+  return (
+    <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+      {[...Array(100)].map((_, i) => {
+        const left = Math.random() * 100;
+        const animDuration = Math.random() * 3 + 2;
+        const animDelay = Math.random() * 2;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        return (
+          <div
+            key={i}
+            className="absolute top-[-20px] w-3 h-3 rounded-sm animate-confetti"
+            style={{
+              left: `${left}%`,
+              backgroundColor: color,
+              animationDuration: `${animDuration}s`,
+              animationDelay: `${animDelay}s`
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+export default function App() {
+  const [gameState, setGameState] = useState('intro'); 
+  const [shuffledQuestions, setShuffledQuestions] = useState([]);
+  const [currentQIndex, setCurrentQIndex] = useState(0);
+  const [errorId, setErrorId] = useState(null);
+  const [isCorrectAct, setIsCorrectAct] = useState(false);
+  const [studentInfo, setStudentInfo] = useState({ id: '', name: '' });
+  const [lives, setLives] = useState(3);
+  const [showResetWarning, setShowResetWarning] = useState(false);
+
+  const startGame = () => {
+    if (!studentInfo.id.trim() || !studentInfo.name.trim()) return;
+    const randomized = shuffleArray(originalQuestions);
+    setShuffledQuestions(randomized);
+    setCurrentQIndex(0);
+    setLives(3);
+    setGameState('playing');
+  };
+
+  const handleGoalSelect = (goalId) => {
+    if (isCorrectAct || showResetWarning) return;
+
+    const currentQuestion = shuffledQuestions[currentQIndex];
+
+    if (goalId === currentQuestion.correctId) {
+      setIsCorrectAct(true);
+      setErrorId(null);
+      setTimeout(() => {
+        setIsCorrectAct(false);
+        if (currentQIndex + 1 < shuffledQuestions.length) {
+          setCurrentQIndex(currentQIndex + 1);
+        } else {
+          setGameState('success');
+        }
+      }, 1200);
+    } else {
+      setErrorId(goalId);
+      const newLives = lives - 1;
+      setLives(newLives);
+
+      if (newLives <= 0) {
+        setShowResetWarning(true);
+        setTimeout(() => {
+          setLives(3);
+          setCurrentQIndex(0);
+          setShuffledQuestions(shuffleArray(originalQuestions)); 
+          setShowResetWarning(false);
+        }, 3000); 
+      }
+      setTimeout(() => setErrorId(null), 500);
+    }
+  };
+
+  if (gameState === 'intro') {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-6 font-sans">
+        <div className="z-10 flex flex-col items-center text-center animate-fade-in max-w-lg bg-slate-900/80 p-8 rounded-3xl border border-slate-700 shadow-2xl w-full">
+          <Globe className="w-24 h-24 text-blue-400 mb-6 animate-pulse" />
+          <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-green-400 mb-4">
+            지구 구출 작전
+          </h1>
+          <p className="text-gray-300 mb-6 leading-relaxed text-base md:text-lg">
+            지구가 위험에 빠졌습니다!<br />
+            요원님의 신분을 확인하고 작전을 시작합니다.
+          </p>
+
+          <div className="flex flex-col gap-3 w-full mb-8">
+            <div className="relative">
+              <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <input
+                type="text"
+                placeholder="학번 (예: 10101)"
+                value={studentInfo.id}
+                onChange={(e) => setStudentInfo({ ...studentInfo, id: e.target.value })}
+                className="w-full bg-slate-800 border border-slate-600 text-white rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div className="relative">
+              <ShieldCheck className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <input
+                type="text"
+                placeholder="이름 (예: 홍길동)"
+                value={studentInfo.name}
+                onChange={(e) => setStudentInfo({ ...studentInfo, name: e.target.value })}
+                className="w-full bg-slate-800 border border-slate-600 text-white rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-green-500"
+              />
+            </div>
+          </div>
+
+          <button
+            onClick={startGame}
+            disabled={!studentInfo.id.trim() || !studentInfo.name.trim()}
+            className="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-bold py-4 px-8 rounded-2xl shadow-lg flex items-center justify-center text-lg"
+          >
+            작전 시작하기
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState === 'success') {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 font-sans relative">
+        <Confetti />
+        
+        <div className="z-10 flex flex-col items-center animate-fade-in w-full max-w-2xl bg-slate-800 p-2 md:p-4 rounded-3xl shadow-2xl">
+          <div className="bg-amber-50 w-full p-8 md:p-12 rounded-2xl border-[12px] border-double border-amber-600/40 relative shadow-inner flex flex-col items-center text-slate-900">
+            <Award className="w-20 h-20 text-amber-500 mb-4 animate-bounce" />
+            <p className="text-amber-700 font-semibold mb-2 tracking-widest text-sm">제 2026-SDG호</p>
+            <h1 className="text-3xl md:text-5xl font-black mb-8 text-amber-900 tracking-tight font-serif">지구 지킴이 인증서</h1>
+            
+            <div className="bg-white p-4 rounded-xl border border-amber-200 w-full max-w-sm mb-8 shadow-sm">
+              <p className="text-center text-lg md:text-xl font-bold text-slate-800">
+                <span className="text-slate-500 text-sm block mb-1">소속 요원</span>
+                {studentInfo.id} {studentInfo.name}
+              </p>
+            </div>
+
+            <p className="text-center text-base md:text-lg leading-loose mb-10 font-medium text-slate-700 break-keep">
+              위 사람은 UN 지속가능발전목표(SDGs)의<br />
+              17가지 비밀을 모두 훌륭하게 해독하였으며,<br />
+              일상을 변화시켜 지구를 구할 준비가 되었음을 인증합니다.
+            </p>
+
+            <div className="flex flex-col items-center">
+              <Globe className="w-10 h-10 text-blue-600 mb-2 opacity-80" />
+              <p className="text-xl font-black text-slate-800 tracking-widest">지구구출본부</p>
+            </div>
+          </div>
+          
+          <button
+            onClick={() => {
+              setStudentInfo({ id: '', name: '' });
+              setGameState('intro');
+            }}
+            className="mt-6 bg-slate-700 hover:bg-slate-600 text-white py-3 px-8 rounded-xl font-bold"
+          >
+            새로운 요원으로 다시하기
+          </button>
+        </div>
+
+        <style dangerouslySetInnerHTML={{__html: `
+          @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+          }
+          .animate-confetti {
+            animation: confetti linear forwards;
+          }
+        `}} />
+      </div>
+    );
+  }
+
+  const currentQuestion = shuffledQuestions[currentQIndex];
+  const progressPercent = ((currentQIndex) / shuffledQuestions.length) * 100;
+
+  return (
+    <div className="min-h-screen bg-slate-950 flex flex-col items-center p-4 md:p-8 font-sans relative">
+      {showResetWarning && (
+        <div className="fixed inset-0 bg-red-950/95 z-50 flex flex-col items-center justify-center text-white p-6 animate-fade-in">
+          <AlertCircle className="w-24 h-24 text-red-500 mb-6 animate-pulse" />
+          <h2 className="text-3xl md:text-5xl font-black mb-4 text-center">작전 실패!</h2>
+          <p className="text-lg md:text-2xl text-center text-red-200 leading-relaxed bg-red-900/50 p-6 rounded-2xl">
+            3번의 기회를 모두 소진했습니다.<br/>
+            요원님의 기억을 재설정하여<br/>
+            <strong className="text-white">처음부터 다시 학습을 시작합니다.</strong>
+          </p>
+        </div>
+      )}
+
+      <div className="w-full max-w-5xl flex justify-between items-center mb-4 px-2">
+        <div className="flex items-center gap-2 bg-slate-800 py-1.5 px-4 rounded-full border border-slate-700">
+          <User className="w-4 h-4 text-blue-400" />
+          <span className="text-white text-sm font-bold">{studentInfo.id} {studentInfo.name} 요원</span>
+        </div>
+        <div className="flex items-center gap-1.5 bg-slate-800 py-1.5 px-4 rounded-full border border-slate-700">
+          <span className="text-slate-300 text-xs font-bold mr-1">남은 기회</span>
+          {[...Array(3)].map((_, i) => (
+            <Heart 
+              key={i} 
+              className={`w-5 h-5 transition-all duration-300 ${i < lives ? 'text-red-500 fill-red-500' : 'text-slate-600 fill-slate-800 scale-90'}`} 
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="w-full max-w-5xl bg-slate-800 rounded-full h-3 mb-6 overflow-hidden border border-slate-700">
+        <div 
+          className="bg-blue-500 h-3 transition-all duration-500" 
+          style={{ width: `${progressPercent}%` }}
+        ></div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-6 w-full max-w-5xl items-start justify-center">
+        <div className={`w-full lg:w-1/2 flex flex-col bg-slate-800 p-6 md:p-8 rounded-3xl shadow-2xl border ${isCorrectAct ? 'border-green-500' : 'border-slate-700'} relative overflow-hidden`}>
+          {isCorrectAct && (
+            <div className="absolute inset-0 bg-green-500/95 z-20 flex flex-col items-center justify-center animate-fade-in text-white">
+              <Unlock className="w-20 h-20 mb-4 animate-bounce" />
+              <h2 className="text-3xl font-black mb-2">잠금 해제!</h2>
+              <p className="font-bold">다음 방으로 이동합니다</p>
+            </div>
+          )}
+
+          <div className="flex justify-between items-center w-full mb-6 text-slate-400">
+            <span className="font-bold tracking-widest text-sm bg-slate-900 px-3 py-1 rounded-full border border-slate-700">
+              ROOM {currentQIndex + 1} / 17
+            </span>
+            <Lock className="w-5 h-5" />
+          </div>
+          
+          <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 leading-tight">
+            {currentQuestion.title}
+          </h2>
+          
+          <div className="bg-slate-900/50 p-6 rounded-2xl border border-slate-700 flex-grow flex items-center justify-center min-h-[160px]">
+            <p className="text-gray-200 leading-relaxed text-base md:text-lg text-center break-keep">
+              {currentQuestion.text}
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full lg:w-1/2 bg-slate-900 p-4 md:p-6 rounded-3xl border border-slate-800 shadow-inner relative">
+          <h3 className="text-white font-bold mb-4 flex items-center gap-2 text-sm md:text-base px-2">
+            <Leaf className="w-5 h-5 text-green-400" /> 17가지 지속가능발전목표 (SDGs)
+          </h3>
+          
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 md:gap-3">
+            {sdgsGoals.map((goal) => (
+              <button
+                key={goal.id}
+                onClick={() => handleGoalSelect(goal.id)}
+                className={`flex flex-col items-center justify-center p-2 md:p-3 rounded-xl md:rounded-2xl text-white transition-all duration-200 
+                  ${goal.color} ${goal.hover} shadow-md
+                  ${errorId === goal.id ? 'animate-shake ring-4 ring-red-500 z-10 scale-95' : 'hover:-translate-y-1'}
+                  ${isCorrectAct || showResetWarning ? 'opacity-50 pointer-events-none' : 'opacity-100'}
+                `}
+              >
+                <span className="font-black text-sm md:text-lg bg-white/25 rounded-lg w-8 h-8 md:w-10 md:h-10 flex items-center justify-center mb-1 md:mb-2 shadow-sm">
+                  {goal.id}
+                </span>
+                <span className="text-[10px] md:text-xs font-bold text-center leading-tight break-keep">
+                  {goal.title}
+                </span>
+              </button>
+            ))}
+          </div>
+          
+          <div className="h-6 mt-4 flex items-center justify-center">
+             {errorId && (
+              <p className="text-red-400 text-sm md:text-base font-bold flex items-center gap-1 animate-fade-in">
+                <AlertCircle className="w-5 h-5" /> 오답입니다! 기회가 줄어듭니다.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeIn {
+          from { opacity: 0; transform: scale(0.95); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+          animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-6px) rotate(-3deg); }
+          50% { transform: translateX(6px) rotate(3deg); }
+          75% { transform: translateX(-6px) rotate(-3deg); }
+        }
+        .animate-shake {
+          animation: shake 0.4s ease-in-out;
+        }
+      `}} />
+    </div>
+  );
+}
